@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sorpresa HotWheels 💖</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      color: white;
+      overflow-x: hidden;
+      background: black;
+    }
+
+    /* Fondo estrellado */
+    canvas#fondo {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+    }
+
+    /* Pantallas */
+    .pantalla {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+      animation: fade 1s ease;
+    }
+    @keyframes fade {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    /* Botones */
+    button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(45deg, #ff6ec7, #ffcc70);
+      color: #222;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 12px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    button:hover {
+      transform: scale(1.2) rotate(-2deg);
+      box-shadow: 0 0 25px #fff, 0 0 40px #ff6ec7, 0 0 60px #ffcc70;
+    }
+
+    h1, h2 {
+      text-shadow: 0 0 20px #fff, 0 0 40px #ff2d95;
+    }
+
+    /* Juego */
+    #canvasJuego {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      margin: 10px 0;
+    }
+    #timer {
+      font-size: 1.5em;
+      margin: 10px;
+      text-shadow: 0 0 10px #fff;
+    }
+    #resultado {
+      font-size: 1.2em;
+      margin-top: 15px;
+      text-shadow: 0 0 8px #ff6ec7;
+    }
+
+    /* Carta */
+    .carta {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 20px;
+      max-width: 600px;
+      box-shadow: 0 0 20px #ff6ec7;
+      line-height: 1.6;
+      position: relative;
+    }
+    .carta::before {
+      content: "💖";
+      font-size: 40px;
+      position: absolute;
+      top: -20px; left: -20px;
+      animation: parpadeo 2s infinite alternate;
+    }
+    .carta::after {
+      content: "💖";
+      font-size: 40px;
+      position: absolute;
+      bottom: -20px; right: -20px;
+      animation: parpadeo 2s infinite alternate;
+    }
+    @keyframes parpadeo {
+      from {opacity: 0.3; transform: scale(0.8);}
+      to {opacity: 1; transform: scale(1.2);}
+    }
+
+    /* Galería carrusel */
+/* Galería carrusel */
+.carrusel {
+  position: relative;
+  width: 90%;
+  max-width: 900px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 25px #ff6ec7;
+  background: rgba(0,0,0,0.4);
+  padding: 10px;
+}
+
+.carrusel img {
+  width: 100%;
+  height: 500px;        /* <<<< agrandé el alto */
+  object-fit: contain;  /* <<<< mantiene la foto completa sin recortar */
+  display: none;
+  border-radius: 15px;
+  background: black;    /* por si la foto no llena todo el marco */
+  animation: fade 1s ease;
+}
+
+.carrusel img.active {
+  display: block;
+}
+
+.carrusel button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border-radius: 50%;
+  width: 50px; height: 50px;
+}
+
+    .carrusel button:hover {
+      background: rgba(255,255,255,0.8);
+      color: black;
+    }
+    .carrusel .prev { left: 10px; }
+    .carrusel .next { right: 10px; }
+
+    /* Créditos */
+    .creditos-box {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 20px #ffcc70;
+      max-width: 500px;
+      position: relative;
+    }
+    .creditos-box::before {
+      content: "❤️";
+      position: absolute;
+      top: -15px; left: -15px;
+      font-size: 30px;
+    }
+    .creditos-box::after {
+      content: "❤️";
+      position: absolute;
+      bottom: -15px; right: -15px;
+      font-size: 30px;
+    }
+
+    /* Corazones flotando */
+    .corazon {
+      position: absolute;
+      color: rgba(255, 100, 150, 0.8);
+      font-size: 20px;
+      animation: flotar 6s linear infinite;
+    }
+    @keyframes flotar {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Confeti */
+    .confeti {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: red;
+      top: 0;
+      animation: caer 3s linear forwards;
+      z-index: 99;
+    }
+    @keyframes caer {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Autos animados */
+    .car {
+      position: fixed;
+      bottom: 10px;
+      font-size: 2em;
+      animation: drive 6s linear forwards;
+      z-index: 50;
+    }
+    @keyframes drive {
+      from { left: -100px; }
+      to { left: 110%; }
+    }
+
+    /* Pantalla victoria */
+    #victoriaScreen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      text-align: center;
+    }
+    #victoriaScreen h2 {
+      font-size: 2.5em;
+      color: #ffcc70;
+      text-shadow: 0 0 20px #fff, 0 0 40px #ff2d95;
+      margin-bottom: 20px;
+    }
+    #victoriaScreen p {
+      max-width: 600px;
+      font-size: 1.2em;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <!-- Música -->
+  <audio id="musicaFondo" src="assets/musica.mp3" loop></audio>
+  <button onclick="toggleMusica()" style="position:fixed;top:10px;right:10px;z-index:300;">🎶 Música</button>
+
+  <!-- Pantalla inicio -->
+  <div id="inicio" class="pantalla" style="display:flex;">
+    <h1>💖 Día del HotWheels 🚗</h1>
+    <p>Una sorpresa mágica para ti...</p>
+    <button onclick="mostrar('juego')">🎮 Jugar</button>
+    <button onclick="mostrar('carta')">💌 Leer Carta</button>
+    <button onclick="mostrar('galeria')">🖼️ Galería</button>
+    <button onclick="mostrar('creditos')">✨ Créditos</button>
+  </div>
+
+  <!-- Juego -->
+  <div id="juego" class="pantalla">
+    <h2>🎮 Atrapa los corazones</h2>
+    <p id="timer">Tiempo: 30s</p>
+    <canvas id="canvasJuego" width="800" height="450"></canvas>
+    <p id="score">Corazones recogidos: 0</p>
+    <p id="resultado"></p>
+    <button onclick="mostrar('inicio')">🔙 Volver</button>
+  </div>
+
+  <!-- Carta -->
+  <div id="carta" class="pantalla">
+    <h2>💌 Una carta para ti</h2>
+    <div class="carta">
+        Hay mi niño hermoso,
+        Hoy quiero aprovechar este día tan especial para recordarte lo agradecida que estoy por todo lo que hemos vivido juntos. Cada momento a tu lado, desde los más sencillos hasta los más intensos, se queda guardado en mi corazón como un tesoro. Tú llenas mis días de sonrisas, calma y alegría, y no me canso de dar gracias por tenerte conmigo.
+        Hoy, más que un regalo, quiero regalarte una sonrisa y un abrazo al niño hermoso que llevas dentro. Ese niño que sueña, que se emociona, que juega y que nunca deja de sorprenderme. El Hot Wheels que te doy es solo un símbolo de todo lo que me inspiras: ternura, diversión y ganas de seguir creando recuerdos juntos.
+        Te amo por lo que eres y por todo lo que compartimos, y espero seguir acompañándote en cada etapa, cuidando tanto de tu corazón como de ese niño interior que me enamora cada día.
+        Gracias por ser mi compañero, mi amor y mi felicidad.
+        Con todo mi corazón.
+        Y Hoy no solo te regalo un carrito HotWheels,  
+        también te regalo mi corazón. 💖  
+        Gracias por ser mi copiloto en esta carrera llamada vida. 🚗✨  
+        Prometo seguir contigo kilómetro a kilómetro, siempre juntos.  
+    </div>
+    <button onclick="mostrar('inicio')">🔙 Volver</button>
+  </div>
+
+  <!-- Galería carrusel -->
+  <div id="galeria" class="pantalla">
+    <h2>🖼️ Nuestros Momentos</h2>
+    <div class="carrusel">
+      <img src="assets/foto1.jpg" class="active" alt="foto1">
+      <img src="assets/foto2.jpg" alt="foto2">
+      <img src="assets/foto3.jpg" alt="foto3">
+      <img src="assets/foto4.jpg" alt="foto4">
+      <img src="assets/foto5.jpg" alt="foto5">
+      <img src="assets/foto6.jpg" alt="foto6">
+      <button class="prev" onclick="cambiarSlide(-1)">⏪</button>
+      <button class="next" onclick="cambiarSlide(1)">⏩</button>
+    </div>
+    <button onclick="mostrar('inicio')">🔙 Volver</button>
+  </div>
+
+  <!-- Créditos -->
+  <div id="creditos" class="pantalla">
+    <h2>✨ Créditos ✨</h2>
+    <div class="creditos-box">
+      <p>Hecho con mucho amor ❤️ para la persona más especial 🚗💨</p>
+      <p>Con estrellas, corazones y magia para iluminar tu día 🌌</p>
+      <p>Por tu copiloto en esta aventura de la vida 💖</p>
+    </div>
+    <button onclick="mostrar('inicio')">🔙 Volver</button>
+  </div>
+
+  <!-- Pantalla secreta victoria -->
+  <div id="victoriaScreen">
+    <h2>🎉 ¡Ganaste mi amor! 🎉</h2>
+    <p>Conseguiste todos los corazones ❤️<br>
+    Eso solo confirma lo que ya sabía: ¡que mi corazón es todo tuyo! 💕<br>
+    Mañana en el insti te espera una sorpresa especial... 🚗✨<br><br>
+    Gracias por ser mi copiloto en esta carrera llamada vida. 💖</p>
+    <button onclick="cerrarVictoria()">Cerrar ✨</button>
+  </div>
+
+  <!-- Fondo de estrellas -->
+  <canvas id="fondo"></canvas>
+
+  <script>
+    // Música
+    const musica = document.getElementById("musicaFondo");
+    function toggleMusica(){
+      if(musica.paused){ musica.play(); } else { musica.pause(); }
+    }
+
+    // Pantallas
+    const pantallas = document.querySelectorAll(".pantalla");
+    function mostrar(id) {
+      pantallas.forEach(p => p.style.display = "none");
+      document.getElementById(id).style.display = "flex";
+      if (id === "juego") iniciarJuego();
+    }
+
+    // Juego
+    let started = false, score = 0, playerX = 350, hearts = [], tiempo = 30, timerInterval, heartInterval;
+    const canvas = document.getElementById("canvasJuego");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const timerEl = document.getElementById("timer");
+    const resultadoEl = document.getElementById("resultado");
+
+    function iniciarJuego() {
+      started = true; score = 0; hearts = []; tiempo = 30; resultadoEl.textContent = "";
+      scoreEl.textContent = "Corazones recogidos: 0";
+      clearInterval(timerInterval);
+      clearInterval(heartInterval);
+      timerInterval = setInterval(()=>{
+        tiempo--;
+        timerEl.textContent = "Tiempo: " + tiempo + "s";
+        if (tiempo <= 0) finalizarJuego();
+      },1000);
+      heartInterval = setInterval(() => {
+        if (started) hearts.push({ x: Math.random() * 750, y: -20 });
+      }, 700);
+      gameLoop();
+    }
+
+    function finalizarJuego() {
+      started = false;
+      clearInterval(timerInterval);
+      clearInterval(heartInterval);
+      if (score >= 10) {
+        resultadoEl.textContent = "🎉 ¡Ganaste! 🎉";
+        lanzarConfeti();
+        lanzarCarros();
+        abrirVictoria();
+      } else {
+        resultadoEl.textContent = "No pasa nada 💕 lo importante es que te amo 💖";
+      }
+    }
+
+    function gameLoop() {
+      if (!started) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#111"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f97316"; ctx.fillRect(playerX, 380, 80, 30);
+      ctx.fillStyle = "black";
+      ctx.beginPath(); ctx.arc(playerX+15,410,10,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(playerX+65,410,10,0,Math.PI*2); ctx.fill();
+      let remaining = [];
+      for (let h of hearts) {
+        h.y += 3;
+        ctx.fillStyle = "red";
+        ctx.beginPath();
+        ctx.moveTo(h.x,h.y);
+        ctx.bezierCurveTo(h.x-10,h.y-10,h.x-20,h.y+10,h.x,h.y+20);
+        ctx.bezierCurveTo(h.x+20,h.y+10,h.x+10,h.y-10,h.x,h.y);
+        ctx.fill();
+        if (h.y > 370 && h.x > playerX && h.x < playerX+80) {
+          score++; scoreEl.textContent = "Corazones recogidos: " + score;
+        } else if (h.y < 450) remaining.push(h);
+      }
+      hearts = remaining;
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") playerX = Math.max(0, playerX-20);
+      if (e.key === "ArrowRight") playerX = Math.min(720, playerX+20);
+    });
+
+    // Confeti
+    function lanzarConfeti() {
+      for (let i=0; i<80; i++) {
+        const conf = document.createElement("div");
+        conf.className = "confeti";
+        conf.style.left = Math.random()*100 + "vw";
+        conf.style.background = `hsl(${Math.random()*360}, 100%, 50%)`;
+        conf.style.animationDuration = (Math.random()*3+2)+"s";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),5000);
+      }
+    }
+
+    // Carros animados
+    function lanzarCarros() {
+      for (let i=0; i<3; i++) {
+        setTimeout(()=>{
+          const car = document.createElement("div");
+          car.className = "car";
+          car.textContent = "🚗";
+          car.style.fontSize = (Math.random()*20+30)+"px";
+          document.body.appendChild(car);
+          setTimeout(()=>car.remove(),6000);
+        }, i*1000);
+      }
+    }
+
+    // Pantalla victoria
+    function abrirVictoria() {
+      setTimeout(()=>{
+        document.getElementById("victoriaScreen").style.display = "flex";
+      },1500);
+    }
+    function cerrarVictoria() {
+      document.getElementById("victoriaScreen").style.display = "none";
+    }
+
+    // Estrellas de fondo
+    const fondo = document.getElementById("fondo");
+    const ctxF = fondo.getContext("2d");
+    fondo.width = innerWidth;
+    fondo.height = innerHeight;
+    const estrellas = Array(200).fill().map(()=>({
+      x: Math.random()*fondo.width,
+      y: Math.random()*fondo.height,
+      r: Math.random()*2,
+      d: Math.random()*0.5
+    }));
+    function animarFondo(){
+      ctxF.clearRect(0,0,fondo.width,fondo.height);
+      estrellas.forEach(e=>{
+        ctxF.beginPath();
+        ctxF.arc(e.x,e.y,e.r,0,Math.PI*2);
+        ctxF.fillStyle = "white";
+        ctxF.fill();
+        e.y += e.d;
+        if(e.y > fondo.height) e.y = 0;
+      });
+      requestAnimationFrame(animarFondo);
+    }
+    animarFondo();
+
+    // Corazones flotando
+    setInterval(()=>{
+      const cor = document.createElement("div");
+      cor.className = "corazon";
+      cor.style.left = Math.random()*100+"vw";
+      cor.style.fontSize = (Math.random()*20+30)+"px";
+      cor.textContent = "💖";
+      document.body.appendChild(cor);
+      setTimeout(()=>cor.remove(),6000);
+    },800);
+
+    // Carrusel galería
+    let index = 0;
+    const slides = document.querySelectorAll(".carrusel img");
+    function cambiarSlide(n){
+      slides[index].classList.remove("active");
+      index = (index+n+slides.length)%slides.length;
+      slides[index].classList.add("active");
+    }
+    setInterval(()=>cambiarSlide(1),4000);
+  </script>
+</body>
+</html>
